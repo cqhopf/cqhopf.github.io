@@ -1,0 +1,614 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=5.0, user-scalable=yes">
+  <title>数学书苑 · 高中数学教材</title>
+  <!-- 突出“读书”特色：柔和羊皮纸底色、书脊装饰、衬线字体 -->
+  <style>
+    /* 全局重置与字体 */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+    }
+
+    body {
+      background-color: #f9f3e7;  /* 羊皮纸基色 */
+      background-image: 
+        linear-gradient(rgba(210, 180, 140, 0.08) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(210, 180, 140, 0.08) 1px, transparent 1px);
+      background-size: 30px 30px;  /* 细微网格，模拟旧书页 */
+      font-family: 'Georgia', 'Times New Roman', '宋体', 'Songti SC', serif;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: flex-start;
+      min-height: 100vh;
+      padding: 2rem 1.5rem 3rem;
+      color: #3e2e1f;
+    }
+
+    /* 主容器 — 书本式布局 */
+    .library {
+      max-width: 1200px;
+      width: 100%;
+      background-color: rgba(255, 251, 240, 0.85);
+      backdrop-filter: blur(2px);
+      border-radius: 20px 20px 12px 12px;
+      box-shadow: 0 15px 30px -10px rgba(60, 40, 20, 0.3),
+                  0 0 0 1px #dac9b0 inset,
+                  0 0 0 2px #fff9ee inset;
+      padding: 2rem 1.5rem 2.5rem;
+      position: relative;
+      transition: all 0.2s;
+    }
+
+    /* 装饰书脊阴影，增加立体感 */
+    .library::before {
+      content: "";
+      position: absolute;
+      top: 10px;
+      bottom: 10px;
+      left: 8px;
+      width: 6px;
+      background: linear-gradient(90deg, #c8b094, #e6d8c4);
+      border-radius: 8px 0 0 8px;
+      opacity: 0.7;
+      pointer-events: none;
+    }
+
+    /* 顶部装饰 —— 翻开的书页效果 */
+    .book-top {
+      text-align: center;
+      margin-bottom: 2.5rem;
+      position: relative;
+    }
+
+    .book-top h1 {
+      font-size: 2.4rem;
+      letter-spacing: 3px;
+      font-weight: 400;
+      color: #4d3a28;
+      text-shadow: 3px 3px 0 #e9dbc9, 1px 1px 0 #b8a58b;
+      font-family: 'Georgia', '楷体', 'KaiTi', serif;
+      display: inline-block;
+      padding: 0 1rem 0.5rem;
+      border-bottom: 3px double #c6ad8c;
+    }
+
+    .book-top p {
+      margin-top: 0.8rem;
+      font-size: 1.15rem;
+      color: #7a6248;
+      font-style: italic;
+      background: #f3ebdf;
+      display: inline-block;
+      padding: 0.25rem 2rem;
+      border-radius: 30px;
+      box-shadow: 0 2px 6px rgba(150, 120, 80, 0.15);
+    }
+
+    /* 出版社选择区 —— 像书签一样排列 */
+    .publishers {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 1.2rem;
+      margin-bottom: 3rem;
+    }
+
+    .pub-btn {
+      background: #fffcf5;
+      border: 1px solid #d6c1a8;
+      border-radius: 50px;
+      padding: 0.8rem 2rem;
+      font-size: 1.25rem;
+      font-family: 'Georgia', '楷体', serif;
+      font-weight: 500;
+      color: #4f3b28;
+      cursor: pointer;
+      box-shadow: 0 5px 0 #bbaa95, 0 8px 12px -5px rgba(80, 60, 30, 0.3);
+      transition: all 0.12s ease;
+      letter-spacing: 1px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      flex: 0 1 auto;
+      position: relative;
+      background-image: linear-gradient(to bottom, #fffcf5, #f5ede1);
+      transform: translateY(0);
+    }
+
+    /* 书签小飘带 */
+    .pub-btn::after {
+      content: "";
+      position: absolute;
+      top: -6px;
+      right: 12px;
+      width: 12px;
+      height: 18px;
+      background: #c0392b;
+      clip-path: polygon(0 0, 100% 0, 100% 100%, 50% 70%, 0 100%);
+      opacity: 0.8;
+      transform: rotate(5deg);
+      pointer-events: none;
+    }
+
+    .pub-btn:hover {
+      background: #fff8ea;
+      box-shadow: 0 3px 0 #a58e74, 0 10px 18px -8px #5e4a33;
+      transform: translateY(2px);
+    }
+
+    .pub-btn:active {
+      transform: translateY(4px);
+      box-shadow: 0 1px 0 #a58e74, 0 8px 12px -6px #5e4a33;
+    }
+
+    .pub-btn.active {
+      background: #e6d6bf;
+      box-shadow: 0 2px 0 #8b7357, 0 10px 18px -8px #5e4a33;
+      transform: translateY(3px);
+      border-color: #b39470;
+      color: #2e2217;
+    }
+
+    .pub-btn.active::after {
+      background: #b03a2e;
+      height: 22px;
+      top: -8px;
+    }
+
+    /* 教材区域 —— 书本列表 */
+    .textbooks-section {
+      margin-top: 1rem;
+    }
+
+    .section-title {
+      font-size: 1.6rem;
+      font-weight: 400;
+      color: #5b4635;
+      border-left: 8px solid #b89c7a;
+      padding-left: 1.2rem;
+      margin-bottom: 1.8rem;
+      font-family: 'Georgia', '楷体', serif;
+      letter-spacing: 2px;
+      display: flex;
+      align-items: center;
+    }
+
+    .section-title span {
+      background: #ddcebb;
+      font-size: 1rem;
+      border-radius: 50%;
+      width: 30px;
+      height: 30px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      margin-left: 12px;
+      color: #3a2b1d;
+    }
+
+    /* 书本网格 */
+    .book-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(180px, 1fr));
+      gap: 1.5rem;
+      justify-content: center;
+      padding: 0.5rem 0.2rem;
+    }
+
+    /* 单本教材卡片 — 模拟书本 */
+    .book-card {
+      background: #fffcf3;
+      border-radius: 4px 12px 12px 4px;
+      border-left: 8px solid #af8f6b;
+      box-shadow: 0 10px 18px -6px rgba(80, 60, 30, 0.2),
+                  0 0 0 1px #e2d3c0 inset,
+                  0 0 0 2px #ffffff inset;
+      padding: 1.5rem 0.8rem 1.2rem;
+      text-align: center;
+      transition: all 0.2s ease-in-out;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      position: relative;
+      text-decoration: none;
+      color: inherit;
+      height: 100%;
+      min-height: 150px;
+      word-break: break-word;
+    }
+
+    /* 书页纹理与书签 */
+    .book-card::before {
+      content: "📘";
+      position: absolute;
+      top: -8px;
+      left: 6px;
+      font-size: 1.4rem;
+      opacity: 0.5;
+      transform: rotate(-10deg);
+      filter: drop-shadow(0 2px 2px #c2b09b);
+    }
+
+    .book-card:hover {
+      transform: translateY(-6px) scale(1.02);
+      box-shadow: 0 20px 25px -10px #796049, 0 0 0 1px #dac9b5 inset, 0 0 0 3px #fffcf3 inset;
+      border-left-width: 10px;
+      border-left-color: #8a6e4e;
+      background: #fffdf8;
+    }
+
+    .book-card:active {
+      transform: translateY(0px) scale(0.99);
+      box-shadow: 0 8px 12px -5px #4f3d2b;
+    }
+
+    /* 书名 */
+    .book-title {
+      font-size: 1.3rem;
+      font-weight: 600;
+      color: #2d1f12;
+      margin-bottom: 0.4rem;
+      font-family: 'Georgia', '楷体', serif;
+      line-height: 1.4;
+      text-shadow: 1px 1px 0 #eee3d4;
+    }
+
+    /* 副标题/描述 */
+    .book-desc {
+      font-size: 0.88rem;
+      color: #8a725b;
+      font-style: italic;
+      border-top: 1px dashed #dac0a6;
+      padding-top: 0.6rem;
+      margin-top: 0.3rem;
+      width: 100%;
+    }
+
+    /* 空状态提示 */
+    .empty-message {
+      text-align: center;
+      padding: 3rem 1rem;
+      font-size: 1.3rem;
+      color: #a28c74;
+      background: #f7f0e6;
+      border-radius: 60px;
+      border: 1px dashed #cbb295;
+      font-style: italic;
+      grid-column: 1 / -1;
+    }
+
+    /* 移动端适配 */
+    @media (max-width: 680px) {
+      body {
+        padding: 0.8rem 0.8rem 2rem;
+      }
+
+      .library {
+        padding: 1.5rem 0.8rem 1.8rem;
+      }
+
+      .book-top h1 {
+        font-size: 1.8rem;
+        letter-spacing: 2px;
+      }
+
+      .book-top p {
+        font-size: 0.95rem;
+        padding: 0.2rem 1rem;
+      }
+
+      .pub-btn {
+        padding: 0.6rem 1.2rem;
+        font-size: 1rem;
+        box-shadow: 0 3px 0 #bbaa95, 0 6px 10px -4px #5e4a33;
+      }
+
+      .publishers {
+        gap: 0.7rem;
+        margin-bottom: 2rem;
+      }
+
+      .section-title {
+        font-size: 1.3rem;
+        padding-left: 0.8rem;
+        border-left-width: 6px;
+      }
+
+      .book-grid {
+        grid-template-columns: repeat(auto-fill, minmax(140px, 1fr));
+        gap: 1rem;
+      }
+
+      .book-card {
+        padding: 1.2rem 0.5rem 1rem;
+        min-height: 130px;
+      }
+
+      .book-title {
+        font-size: 1.1rem;
+      }
+
+      .book-desc {
+        font-size: 0.75rem;
+      }
+
+      .book-card::before {
+        font-size: 1.1rem;
+        top: -6px;
+        left: 4px;
+      }
+    }
+
+    @media (max-width: 400px) {
+      .book-grid {
+        grid-template-columns: 1fr 1fr;
+      }
+
+      .pub-btn {
+        font-size: 0.9rem;
+        padding: 0.5rem 1rem;
+      }
+    }
+
+    /* 页脚装饰 */
+    .footer-note {
+      margin-top: 2.8rem;
+      font-size: 0.85rem;
+      color: #b8a085;
+      text-align: center;
+      border-top: 1px solid #e3d5c4;
+      padding-top: 1.5rem;
+      font-style: italic;
+      letter-spacing: 0.5px;
+    }
+  </style>
+</head>
+<body>
+  <main class="library">
+    <div class="book-top">
+      <h1>📚 高中数学自学园地</h1>
+      <p>高中数学最好的学习方式是 · 自学</p>
+    </div>
+
+    <!-- 出版社按钮组 -->
+    <div class="publishers" id="publisherList">
+      <!-- 出版社按钮由 JS 动态生成，以便维护链接和教材列表 -->
+    </div>
+
+    <!-- 教材列表区域 -->
+    <section class="textbooks-section">
+      <div class="section-title" id="sectionTitle">
+        📖 教材列表 <span id="bookCount">0</span>
+      </div>
+      <div class="book-grid" id="bookGrid">
+        <!-- 动态渲染教材卡片 -->
+      </div>
+    </section>
+
+    <div class="footer-note">
+      ✦ 点击教材封面即可在腾讯微云中打开PDF ✦
+    </div>
+  </main>
+
+  <script>
+    (function() {
+      // ---------- 配置数据 ----------
+      // 出版社列表：每个出版社包含名称、标识符、教材(书名+微云分享链接)
+      // 请根据实际分享链接替换 href 中的 URL（目前为占位示例）
+      const PUBLISHERS = [
+        {
+          id: 'renjiao',
+          name: '人教社版A版',
+          short: '人教A',
+          textbooks: [
+            { title: '必修 第一册', link: 'https://share.weiyun.com/lyPmhNFC' },
+            { title: '必修 第二册', link: 'https://share.weiyun.com/WcY8ysRT' },
+            { title: '选择性必修 第一册', link: 'https://share.weiyun.com/Zwc3JGSC' },
+            { title: '选择性必修 第二册', link: 'https://share.weiyun.com/s4NhWOPX' },
+            { title: '选择性必修 第三册', link: 'https://share.weiyun.com/0rtIPPn1' }
+          ]
+        },
+        {
+          id: 'beishida',
+          name: '人教社版B版',
+          short: '人教B',
+          textbooks: [
+            { title: '必修 第一册', link: 'https://share.weiyun.com/JS5Vcqsr' },
+            { title: '必修 第二册', link: 'https://share.weiyun.com/sZICfQR2' },
+            { title: '必修 第三册', link: 'https://share.weiyun.com/nsZI8etu' },
+            { title: '必修 第四册', link: 'https://share.weiyun.com/r0ilgutW' },
+            { title: '选择性必修 第一册', link: 'https://share.weiyun.com/lfgpZIjK' },
+            { title: '选择性必修 第二册', link: 'https://share.weiyun.com/ZzdL13ZO' },
+            { title: '选择性必修 第三册', link: 'https://share.weiyun.com/CBNCIxqa' }
+          ]
+        },
+        {
+          id: 'sujiaoban',
+          name: '高一名卷',
+          short: '高一',
+          textbooks: [
+            { title: '湖南师大附中2027届高一上期末考试数学', link: 'https://share.weiyun.com/nhWpkIKE' },
+            { title: '重庆八中2027届高一上期末考试数学', link: 'https://share.weiyun.com/uE2g7n7p' },
+            { title: '重庆巴蜀中学2027届高一上期末数学', link: 'https://share.weiyun.com/imBCRps5' },
+            { title: '重庆八中2028届高一上期末考试数学', link: 'https://share.weiyun.com/70PXbH0E' },
+            { title: '重庆巴蜀中学2028届高一上期末考试数学', link: 'https://share.weiyun.com/QDncrs8D' },
+            { title: '成都七中2027届高一下期末考试数学', link: 'https://share.weiyun.com/A2b6zMNq' },
+            { title: '重庆八中2027届高一下期末考试数学', link: 'https://share.weiyun.com/66pyI1P8' },
+            { title: '重庆巴蜀中学2027届高一下期末考试数学', link: 'https://share.weiyun.com/qNJi4CdS' },
+            { title: '湖南长郡中学2028届高一下期末考试数学', link: 'https://share.weiyun.com/1FCQwsX8' },
+            { title: '浙江镇海中学2028届高一下期末考试数学', link: 'https://share.weiyun.com/rpb367S8' },
+            { title: '重庆巴蜀中学2028届高一下期末考试数学', link: 'https://share.weiyun.com/wq3umMmJ' }
+          ]
+        },
+        {
+          id: 'hujiaoban',
+          name: '高二名卷',
+          short: '高二',
+          textbooks: [
+            { title: '杭州学军中学2026届高二上期末数学考试', link: 'https://share.weiyun.com/mxB0R2Mn' },
+            { title: '湖南长郡中学2026届高二上期末数学考试', link: 'https://share.weiyun.com/BlGKOKpn' },
+            { title: '重庆巴蜀中学2026届高二上期末数学考试', link: 'https://share.weiyun.com/qBnRKlzQ' },
+            { title: '浙江镇海中学2027届高二上期末考试数学', link: 'https://share.weiyun.com/DOnxk8mA' },
+            { title: '重庆八中2027届高二上期末考试数学', link: 'https://share.weiyun.com/3iyIrmha' },
+            { title: '重庆巴蜀中学2027届高二上期末考试数学', link: 'https://share.weiyun.com/jYPOwYjm' },
+            { title: '重庆南开中学2027届高二上期末试题数学', link: 'https://share.weiyun.com/XgqfYvOG' },
+            { title: '西南大学附中2026届高二下期末数学考试', link: 'https://share.weiyun.com/lX0XB3e2' },
+            { title: '云南师大附中2026届高二下期末数学考试', link: 'https://share.weiyun.com/1iuEnizC' },
+            { title: '重庆巴蜀中学2026届高二下期末数学考试', link: 'https://share.weiyun.com/mmz8WAyA' },
+            { title: '成都七中2027届高二下期末考试数学', link: 'https://share.weiyun.com/JzAiyupg' },
+            { title: '湖南师大附中2027届高二下期末考试数学', link: 'https://share.weiyun.com/XKA5lKk8' },
+            { title: '长沙一中学2027届高二下期末试数学', link: 'https://share.weiyun.com/gCBrcd6r' },
+            { title: '重庆巴蜀中学2027届高二下期末考试数学', link: 'https://share.weiyun.com/zAYEEJ7T' }
+          ]
+        },
+        {
+          id: 'xiangjiaoban',
+          name: '高三名卷',
+          short: '高三',
+          textbooks: [
+            { title: '成都七中2025届高三上12月考', link: 'https://share.weiyun.com/auoS0A5S' },
+            { title: '广东省华附深中四校2025届高三上期末联考数学试题', link: 'https://share.weiyun.com/nHB4q4a6' },
+            { title: '浙江镇海中学2025届高三上期末数学考试', link: 'https://share.weiyun.com/nHB4q4a6' },
+            { title: '重庆八中2025届高三上期末数学考试', link: 'https://share.weiyun.com/Z7xTrOkL' },
+            { title: '重庆巴蜀中学2025届高三上期末数学考试', link: 'https://share.weiyun.com/UTDBq572' },
+            { title: '成都七中2025届高三最后一考', link: 'https://share.weiyun.com/wdrJbont' },
+            { title: '湖南师大附中2025届高三最后一考', link: 'https://share.weiyun.com/CkpyXOvS' },
+            { title: '湖南四大名校2025届高考猜题卷', link: 'https://share.weiyun.com/r708c5IN' },
+            { title: '深圳中学2025届高三最后一考', link: 'https://share.weiyun.com/SrUrSYZE' },
+            { title: '浙江镇海中学高三最后一考', link: 'https://share.weiyun.com/xUPqjCgf' },
+            { title: '重庆八中2025届高三全真模拟数学试题', link: 'https://share.weiyun.com/XON6fZxi' },
+            { title: '重庆八中2026届高三最后一考', link: 'https://share.weiyun.com/ImsRvR6q' },
+            { title: '重庆巴蜀中学2025届高三最后一考', link: 'https://share.weiyun.com/7KJ8oRMQ' },
+            { title: '重庆巴蜀中学2026届高三最后一考', link: 'https://share.weiyun.com/76eoXCHM' }
+          ]
+        }
+      ];
+
+      // ---------- DOM 元素 ----------
+      const publisherListEl = document.getElementById('publisherList');
+      const bookGridEl = document.getElementById('bookGrid');
+      const sectionTitleEl = document.getElementById('sectionTitle');
+      const bookCountSpan = document.getElementById('bookCount');
+
+      // 当前选中的出版社ID (默认第一个)
+      let currentPublisherId = PUBLISHERS[0]?.id || '';
+
+      // ---------- 渲染出版社按钮 ----------
+      function renderPublishers() {
+        if (!publisherListEl) return;
+        publisherListEl.innerHTML = ''; // 清空
+
+        PUBLISHERS.forEach(pub => {
+          const btn = document.createElement('button');
+          btn.className = `pub-btn ${pub.id === currentPublisherId ? 'active' : ''}`;
+          btn.setAttribute('data-id', pub.id);
+          btn.setAttribute('aria-pressed', pub.id === currentPublisherId);
+          btn.textContent = pub.name;  // 显示全称，如“人教社版”
+          // 也可以用短名，但为了清楚保留全称
+          btn.addEventListener('click', (e) => {
+            const id = e.currentTarget.dataset.id;
+            if (id === currentPublisherId) return; // 无变化
+            currentPublisherId = id;
+            // 更新按钮状态
+            document.querySelectorAll('.pub-btn').forEach(b => {
+              const isActive = b.dataset.id === id;
+              b.classList.toggle('active', isActive);
+              b.setAttribute('aria-pressed', isActive);
+            });
+            // 渲染对应教材
+            renderTextbooks(currentPublisherId);
+          });
+          publisherListEl.appendChild(btn);
+        });
+      }
+
+      // ---------- 渲染教材卡片 ----------
+      function renderTextbooks(publisherId) {
+        const publisher = PUBLISHERS.find(p => p.id === publisherId);
+        if (!publisher) {
+          // 如果找不到，显示空状态
+          bookGridEl.innerHTML = `<div class="empty-message">📭 暂无该版本教材</div>`;
+          if (bookCountSpan) bookCountSpan.textContent = '0';
+          if (sectionTitleEl) {
+            // 保留标题但更新数量
+            sectionTitleEl.innerHTML = `📖 教材列表 <span id="bookCount">0</span>`;
+          }
+          return;
+        }
+
+        // 更新标题中的出版社名称 & 数量
+        if (sectionTitleEl) {
+          sectionTitleEl.innerHTML = `📖 ${publisher.name} · 教材 <span id="bookCount">${publisher.textbooks.length}</span>`;
+          // 重新获取bookCountSpan (因为innerHTML重置了)
+        }
+        // 重新绑定数量显示 (可选，因为上面已经用innerHTML更新了，无需额外操作)
+
+        const bookGrid = document.getElementById('bookGrid');
+        if (!bookGrid) return;
+
+        if (!publisher.textbooks || publisher.textbooks.length === 0) {
+          bookGrid.innerHTML = `<div class="empty-message">📭 该出版社教材即将上线</div>`;
+          return;
+        }
+
+        // 清空并生成卡片
+        bookGrid.innerHTML = '';
+        publisher.textbooks.forEach((book, index) => {
+          // 创建卡片 (使用a标签让它可以直接点击)
+          const card = document.createElement('a');
+          card.className = 'book-card';
+          // 链接在新标签页打开，更符合体验；同时使用 rel 保证安全
+          card.href = book.link;
+          card.target = '_blank';
+          card.rel = 'noopener noreferrer';
+          // 为了可访问性
+          card.setAttribute('aria-label', `打开 ${publisher.name} ${book.title} PDF`);
+
+          // 内部结构
+          card.innerHTML = `
+            <div class="book-title">${book.title}</div>
+            <div class="book-desc">点击阅读 · 微云分享</div>
+          `;
+
+          // 添加微小的序号装饰 (可选)
+          // 也可以不做任何事
+
+          bookGrid.appendChild(card);
+        });
+
+        // 如果教材数量为0，虽然已经处理过，但再次确保
+        if (publisher.textbooks.length === 0) {
+          bookGrid.innerHTML = `<div class="empty-message">📭 暂无教材</div>`;
+        }
+      }
+
+      // ---------- 初始化整个页面 ----------
+      function init() {
+        // 1. 渲染出版社按钮
+        renderPublishers();
+        // 2. 根据当前选中的出版社渲染教材
+        renderTextbooks(currentPublisherId);
+      }
+
+      // 页面加载完成后执行
+      if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', init);
+      } else {
+        init();
+      }
+
+      // 响应式处理：如果有动态变化（例如旋转屏幕）不需要额外处理，CSS已覆盖
+    })();
+  </script>
+
+  <!-- 备注：所有微云链接均为占位示例，请替换为你自己的分享链接 -->
+  <!-- 部署到GitHub Pages时，直接将此HTML文件放在仓库根目录或子目录即可 -->
+</body>
+</html>
