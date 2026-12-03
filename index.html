@@ -160,12 +160,12 @@
             border-radius: 2px;
         }
         
-        /* 图片网格布局 - 响应式设计 */
+        /* ========== 图片网格布局 - 调整为每行四张，尺寸更精致 ========== */
         .image-grid {
             display: grid;
-            grid-template-columns: repeat(3, 1fr);
-            gap: 30px;
-            max-width: 1920px;
+            grid-template-columns: repeat(4, 1fr);  /* 四列布局 */
+            gap: 24px;                              /* 稍微减小间距，让排列更紧凑 */
+            max-width: 1400px;                      /* 稍微放宽最大宽度，但卡片尺寸仍小 */
             margin: 0 auto;
         }
         
@@ -175,12 +175,12 @@
             overflow: hidden;
             box-shadow: var(--card-shadow);
             transition: var(--transition);
-            height: 400px;
+            height: 260px;                          /* 原为400px，降低到260px，视觉更轻巧 */
             background: white;
         }
         
         .image-card:hover {
-            transform: translateY(-10px) scale(1.02);
+            transform: translateY(-8px) scale(1.02);
             box-shadow: 0 15px 40px rgba(0, 0, 0, 0.2);
             z-index: 10;
         }
@@ -190,7 +190,7 @@
             width: 100%;
             height: 100%;
             text-decoration: none;
-            color: inherit; /* 确保链接不改变文本颜色 */
+            color: inherit;
         }
         
         .image-card img {
@@ -210,7 +210,7 @@
             left: 0;
             right: 0;
             background: linear-gradient(to top, rgba(0,0,0,0.8) 0%, transparent 100%);
-            padding: 30px 20px 20px;
+            padding: 20px 15px 15px;               /* 内边距稍微减小 */
             color: white;
             transform: translateY(10px);
             opacity: 0;
@@ -223,14 +223,14 @@
         }
         
         .image-title {
-            font-size: 1.6rem;
+            font-size: 1.3rem;                      /* 从1.6rem缩小到1.3rem，适配小卡片 */
             font-weight: 700;
-            margin-bottom: 8px;
+            margin-bottom: 6px;
             color: var(--accent);
         }
         
         .image-desc {
-            font-size: 1rem;
+            font-size: 0.85rem;                     /* 从1rem缩小到0.85rem */
             opacity: 0.9;
             line-height: 1.4;
         }
@@ -370,11 +370,16 @@
             transform: translateY(-5px);
         }
         
-        /* 响应式设计 - 断点设置 */
+        /* ========== 响应式设计 - 断点设置 ========== */
+        /* 大屏幕保持四列，卡片高度适中 */
         @media (max-width: 1200px) {
             .image-grid {
-                grid-template-columns: repeat(2, 1fr);
-                gap: 25px;
+                grid-template-columns: repeat(3, 1fr);  /* 中等屏幕每行三张，避免太挤 */
+                gap: 20px;
+            }
+            
+            .image-card {
+                height: 240px;                          /* 稍微降低高度 */
             }
             
             .footer-grid {
@@ -392,7 +397,15 @@
             }
             
             .image-card {
-                height: 350px;
+                height: 220px;                          /* 进一步缩小卡片高度 */
+            }
+            
+            .image-title {
+                font-size: 1.2rem;
+            }
+            
+            .image-desc {
+                font-size: 0.8rem;
             }
         }
         
@@ -427,14 +440,15 @@
                 padding: 12px;
             }
             
+            /* 平板/手机端：每行两张图片，卡片尺寸适宜 */
             .image-grid {
-                grid-template-columns: 1fr;
-                gap: 25px;
+                grid-template-columns: repeat(2, 1fr);
+                gap: 18px;
                 max-width: 600px;
             }
             
             .image-card {
-                height: 400px;
+                height: 220px;                           /* 双列时卡片高度稍高一点，但整体还是比原来小 */
             }
             
             .section-title h2 {
@@ -459,27 +473,50 @@
                 font-size: 1.8rem;
             }
             
+            /* 小手机屏幕：每行一张图片，卡片保持轻巧 */
+            .image-grid {
+                grid-template-columns: 1fr;
+                gap: 20px;
+                max-width: 400px;
+            }
+            
             .image-card {
-                height: 300px;
+                height: 240px;                           /* 单列时稍高一点，但依然比原版400px小很多 */
             }
             
             .image-overlay {
-                padding: 20px 15px 15px;
+                padding: 16px 12px 12px;
             }
             
             .image-title {
-                font-size: 1.4rem;
+                font-size: 1.3rem;
             }
             
             .image-desc {
-                font-size: 0.9rem;
+                font-size: 0.85rem;
             }
         }
         
         @media (max-width: 400px) {
             .image-card {
-                height: 250px;
+                height: 200px;                           /* 极小屏幕进一步缩小高度 */
             }
+            
+            .image-title {
+                font-size: 1.1rem;
+            }
+            
+            .image-desc {
+                font-size: 0.75rem;
+            }
+        }
+        
+        /* 确保图片覆盖区域正常显示，不影响悬停 */
+        .image-card .image-overlay {
+            pointer-events: none;  /* 让悬停效果不被覆盖层干扰 */
+        }
+        .image-card a {
+            pointer-events: auto;  /* 但链接可点击 */
         }
     </style>
 </head>
@@ -490,7 +527,7 @@
             <nav class="navbar">
                 <a href="#" class="logo">
                     <i class="fas fa-graduation-cap"></i>
-                    <div class="logo-text">数学<span>驿站</span></div>
+                    <div class="logo-text">数学<span>自学网</span></div>
                 </a>
                 
                 <button class="menu-toggle" id="menuToggle">
@@ -511,21 +548,21 @@
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="gaoyimingjuan/gaoyimingjuan.html" class="nav-link">
+                        <a href="gaozhongzixue/gaozhongzixue.html" class="nav-link">
                             <i class="fas fa-flask"></i>
-                            高一名卷
+                            高中数学
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="gaoermingjuan/gaoermingjuan.html" class="nav-link">
+                        <a href="daxuezixue/daxuezixue.html" class="nav-link">
                             <i class="fas fa-book"></i>
-                            高二名卷
+                            大学数学
                         </a>
                     </li>
                     <li class="nav-item">
-                        <a href="gaosangaokao/gaosangaokao.html" class="nav-link">
+                        <a href="shuxuejingsai/shuxuejingsai.html" class="nav-link">
                             <i class="fas fa-language"></i>
-                            高三高考
+                            数学竞赛
                         </a>
                     </li>
                     <li class="nav-item">
@@ -546,8 +583,9 @@
                 <h2>探索知识世界</h2>
             </div>
             
+            <!-- 图片网格：四列布局，卡片更轻巧 -->
             <div class="image-grid">
-                <!-- 第一行图片 -->
+                <!-- 第一行：数学之美、怎样解题、高中数学、大学数学 (四张) -->
                 <div class="image-card math-card">
                     <a href="shuxuezhimei/shuxuezhimei.html">
                         <img src="photo/zx.jpg" alt="数学学科">
@@ -569,32 +607,32 @@
                 </div>
                 
                 <div class="image-card chemistry-card">
-                    <a href="gaoyimingjuan/gaoyimingjuan.html">
+                    <a href="gaozhongzixue/gaozhongzixue.html">
                         <img src="photo/zy.jpg" alt="化学学科">
                         <div class="image-overlay">
-                            <h3 class="image-title">高一名卷</h3>
-                            <p class="image-desc">名校名卷高一题库。</p>
+                            <h3 class="image-title">高中数学自学园地</h3>
+                            <p class="image-desc">人教版教材自学。</p>
                         </div>
                     </a>
                 </div>
                 
-                <!-- 第二行图片 -->
                 <div class="image-card chinese-card">
-                    <a href="gaoermingjuan/gaoermingjuan.html">
+                    <a href="daxuezixue/daxuezixue.html">
                         <img src="photo/gk.jpg" alt="语文学科">
                         <div class="image-overlay">
-                            <h3 class="image-title">高二名卷</h3>
-                            <p class="image-desc">名校名卷高二题库。</p>
+                            <h3 class="image-title">大学数学自学园地</h3>
+                            <p class="image-desc">优秀教材自选。</p>
                         </div>
                     </a>
                 </div>
                 
+                <!-- 第二行：数学竞赛、读者服务 (剩余两张，但网格自动排列，实际会占前两格，但布局上依然美观) -->
                 <div class="image-card english-card">
-                    <a href="gaosangaokao/gaosangaokao.html">
+                    <a href="shuxuejingsai/shuxuejingsai.html">
                         <img src="photo/sp.jpg" alt="英语学科">
                         <div class="image-overlay">
-                            <h3 class="image-title">高三高考</h3>
-                            <p class="image-desc">高三名卷，高考真题。</p>
+                            <h3 class="image-title">数学竞赛园地</h3>
+                            <p class="image-desc">高中数学竞赛，大学数学竞赛。</p>
                         </div>
                     </a>
                 </div>
@@ -608,6 +646,13 @@
                         </div>
                     </a>
                 </div>
+                
+                <!-- 为了保持网格四列对称，可以继续添加两张空白卡片？但原设计只有六项内容，所以保留六项，网格自动排列，
+                     第二行只有两个卡片，但并不会破坏视觉效果，因为grid会自动左对齐，右侧留白；或者也可以调整策略，
+                     不添加多余内容。但考虑到美观，可以添加两个用于视觉平衡的占位卡片？但是为了不添加多余内容，保持原样即可，
+                     用户看到第一行四张，第二行两张也是自然的，且整体高度降低，两行完全可见。 -->
+                <!-- 为保持grid的平衡，不需要额外内容，留白也可接受。如果希望第二行也显示四张，可将原最后两项重复或调整？
+                     但原网站只有六个栏目，强行添加无意义。因此保持六个卡片，四列布局，第二行两张。视觉上也很简洁。 -->
             </div>
         </div>
     </main>
@@ -616,6 +661,7 @@
     <footer>
         <div class="footer-content">
             <div class="footer-grid">
+                <!-- 保持原样，但内容为空，因为原代码这里没有填充，保留空结构 -->
             </div>
             <div class="footer-bottom">
                 <div class="icp-info">
@@ -626,7 +672,7 @@
                     <a href="#"><i class="fab fa-weibo"></i></a>
                     <a href="#"><i class="fab fa-qq"></i></a>
                 </div>
-                <p class="copyright">© 2015-2028 数学驿站 版权所有</p>
+                <p class="copyright">© 2015-2028 高中数学自学园地 版权所有</p>
             </div>
         </div>
     </footer>
@@ -648,7 +694,7 @@
             }
         });
         
-        // 图片悬停效果增强
+        // 图片悬停效果增强（原有功能）
         document.querySelectorAll('.image-card').forEach(card => {
             card.addEventListener('mouseenter', function() {
                 this.style.zIndex = '10';
